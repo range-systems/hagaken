@@ -198,7 +198,7 @@ var InquiryLineClient = (function () {
           
           try { var recognized = typeof sdk.isInClient === 'function' ? sdk.isInClient() : null; status.inClientBeforeInit = typeof recognized === 'boolean' ? recognized : null; } catch (ignored) {}
           status.phase = 'SDK_INIT';
-          await within(function () { return sdk.init({ liffId: config.liffId }); }, 20000);
+          await within(function () { return sdk.init({ liffId: config.liffId, withLoginOnExternalBrowser: true }); }, 20000);
           initialized = true; status.initialized = true;
           status.phase = 'LOGIN_CHECK';
           status.inClient = sdk.isInClient() === true; status.loggedIn = sdk.isLoggedIn() === true;
