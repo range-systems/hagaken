@@ -1,7 +1,9 @@
 function exportGithubPagesHtml() {
   var gasUrl = PropertiesService.getScriptProperties().getProperty('FORM_LINE_ENDPOINT_URL');
+  var lt = String.fromCharCode(60);
+  var gt = String.fromCharCode(62);
   var shim = [
-    '<script>',
+    lt + 'script' + gt,
     'window.google = window.google || {};',
     'window.google.script = window.google.script || {};',
     'window.google.script.run = (function () {',
@@ -23,10 +25,10 @@ function exportGithubPagesHtml() {
     '  }',
     '  return make(null, null);',
     '})();',
-    '</script>'
+    lt + '/script' + gt
   ].join('\n');
 
   var html = inquiryPage_(null).getContent();
-  html = html.replace('</head>', shim + '\n</head>');
+  html = html.replace(lt + '/head' + gt, shim + '\n' + lt + '/head' + gt);
   console.log(html);
 }
