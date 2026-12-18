@@ -723,7 +723,7 @@ var InquiryLoginBrowser = (function () {
         else if (result && result.code === 'CAPACITY') feedback('現在、受付を停止しています。お手数ですが、担当者へお問い合わせください。');
         else if (result && result.code === 'REQUEST_REJECTED') { uncertain = true; feedback('送信を受け付けられませんでした。再送せず、担当者へご確認ください。'); }
         else if (result && result.code === 'NOT_SAVED') feedback('処理を完了できませんでした。入力内容を保持しています。同じ内容で再試行できます。');
-        else { uncertain = true; feedback('処理結果を確認できません。再送・画面更新をせず、担当者に確認してください。'); }
+        else { uncertain = true; feedback('処理結果を確認できません。再送・画面更新をせず、担当者に確認してください。確認コード：' + String((result && result.code) || (result ? 'NO_CODE' : 'NO_RESULT')).replace(/[^A-Z0-9_]/g, '').slice(0, 40)); }
         return;
       }
       $('receipt').textContent = '';
