@@ -1,34 +1,743 @@
-function exportGithubPagesHtml() {
-  var gasUrl = PropertiesService.getScriptProperties().getProperty('FORM_LINE_ENDPOINT_URL');
-  var lt = String.fromCharCode(60);
-  var gt = String.fromCharCode(62);
-  var shim = [
-    lt + 'script' + gt,
-    'window.google = window.google || {};',
-    'window.google.script = window.google.script || {};',
-    'window.google.script.run = (function () {',
-    '  var GAS_URL = ' + JSON.stringify(gasUrl) + ';',
-    '  function make(ok, ng) {',
-    '    function call(action, args) {',
-    '      fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ action: action, args: args }) })',
-    '        .then(function (r) { return r.json(); })',
-    '        .then(function (d) { if (ok) ok(d); })',
-    '        .catch(function (e) { if (ng) ng(e); });',
-    '    }',
-    '    return {',
-    '      withSuccessHandler: function (fn) { return make(fn, ng); },',
-    '      withFailureHandler: function (fn) { return make(ok, fn); },',
-    '      prepareInquiry: function () { call("prepareInquiry", []); },',
-    '      verifyInquiryLine: function (ctx) { call("verifyInquiryLine", [ctx]); },',
-    '      submitInquiry: function (input, ctx) { call("submitInquiry", [input, ctx]); }',
-    '    };',
-    '  }',
-    '  return make(null, null);',
-    '})();',
-    lt + '/script' + gt
-  ].join('\n');
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>はが建築 家づくり相談</title>
+<style>
+:root{--ink:#344d43;--paper:#f6f5f0;--border:#dddeda;--muted:#697368}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:#303a35;font:15px/1.85 'Yu Gothic',Meiryo,sans-serif}header{max-width:1180px;margin:auto;padding:24px 30px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);color:var(--ink)}header span,small{font-size:13px;color:var(--muted)}main{max-width:1160px;margin:48px auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:36px}h1{font:500 clamp(22px,2.4vw,27px)/1.7 'Yu Mincho',serif;color:var(--ink)}h2{font-size:22px;color:var(--ink)}h3{font-size:17px}aside{padding-top:24px;min-width:0}aside p{overflow-wrap:break-word}.card{min-width:0}.notice,.privacy{padding:18px;background:#eeeee5;font-size:13px;margin:24px 0}.card{background:white;border:1px solid var(--border);border-radius:4px;overflow:hidden}.steps{display:flex;justify-content:space-around;list-style:none;padding:18px;margin:0;background:#eeeee5;font-size:13px}.steps [aria-current]{color:var(--ink);font-weight:bold;border-bottom:2px solid var(--ink)}.body{padding:28px;container-type:inline-size}.fields{display:grid;grid-template-columns:1fr 1fr;gap:22px}.wide{grid-column:1/-1}label{display:block;font-size:14px;font-weight:600}.badge{font-size:11px;margin-left:8px;padding:2px 6px;background:#eeeee5}.required{color:#864334}input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;margin-top:8px;padding:12px;border:1px solid #c8cdc6;border-radius:3px;background:#fff;color:inherit;font:inherit;font-size:16px;min-height:48px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}textarea{resize:vertical}button{width:100%;margin-top:16px;min-height:52px;padding:12px;background:var(--ink);color:white;border:0;border-radius:3px;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:white;color:var(--ink);border:1px solid var(--border)}.error,#feedback{color:#a5342b;font-size:13px;margin:6px 0}dl>div{padding:14px 0;border-bottom:1px solid var(--border)}dt{font-size:13px;color:var(--muted)}dd{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.check{text-align:center;font-size:50px;color:var(--ink)}footer{text-align:center;padding:28px;color:var(--muted);font-size:13px}:focus-visible{outline:3px solid #98784e;outline-offset:3px}[hidden]{display:none!important}@media(max-width:1000px){main{display:block;max-width:760px;margin:28px auto;padding:0 24px}aside{padding-top:0}.card{margin-top:24px}}@media(max-width:700px){header{padding:18px}header span{display:none}main{display:block;margin:20px auto;padding:0 14px}aside{padding:0}h1{font-size:23px}h2{font-size:21px}.body{padding:16px}.fields{grid-template-columns:1fr}.notice{margin:16px 0}}
+.radio-options{display:grid;gap:8px;margin-top:8px}.radio-options label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}.radio-options input{width:20px;height:20px;margin:0;flex-shrink:0}
+#step-title{font-size:18px;line-height:1.6;letter-spacing:0;text-wrap:balance}@supports(font-size:1cqi){#step-title{font-size:clamp(16px,7cqi,22px)}}
+.spam-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+</style>
+<script>
+window.google = window.google || {};
+window.google.script = window.google.script || {};
+window.google.script.run = (function () {
+  var GAS_URL = "https://script.google.com/macros/s/AKfycbwvXaGhYu-B0d9eXSTh5VGkFMuu8wycr2p5hZIGHm8bK9vq4lOxmQE-1Ndfi50J8SQ3IQ/exec";
+  function make(ok, ng) {
+    function call(action, args) {
+      fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ action: action, args: args })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (ok) ok(d); })
+        .catch(function (e) { if (ng) ng(e); });
+    }
+    return {
+      withSuccessHandler: function (fn) { return make(fn, ng); },
+      withFailureHandler: function (fn) { return make(ok, fn); },
+      prepareInquiry: function () { call("prepareInquiry", []); },
+      verifyInquiryLine: function (ctx) { call("verifyInquiryLine", [ctx]); },
+      submitInquiry: function (input, ctx) { call("submitInquiry", [input, ctx]); }
+    };
+  }
+  return make(null, null);
+})();
+</script>
+</head><body>
+<header><strong>⌂ はが建築株式会社</strong><span>家づくりのご相談</span></header>
+<main><aside><small>LET’S BUILD YOUR HOME</small><h1>これからの暮らしを、<br>一緒に考えませんか。</h1><p>理想の住まいも、まだ小さな疑問も。<br>あなたの家づくりのお話をお聞かせください。</p><p class="notice">土地探し・間取り・ご予算など、家づくりについて気になることをお聞かせください。</p></aside>
+<section class="card" aria-labelledby="step-title"><ol class="steps" aria-label="進行状況"><li>01 入力</li><li>02 確認</li><li>03 完了</li></ol><div class="body">
+<h2 id="step-title" tabindex="-1">家づくり相談フォーム</h2><p id="feedback" role="alert" tabindex="-1"></p>
+<p id="line-auth-notice" role="status" aria-live="polite" hidden></p><button id="line-login" class="secondary" type="button" hidden>LINEにログイン</button>
+<p id="line-login-link-box" hidden><a id="line-login-link" target="_top" rel="noreferrer" referrerpolicy="no-referrer">LINEで本人確認する</a></p>
+<div id="input-panel" hidden><form id="inquiry-form" novalidate autocomplete="off"><div id="fields" class="fields"></div>
+<div class="spam-trap" aria-hidden="true" inert><label for="website">この欄には入力しないでください</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" maxlength="200"></div>
+<div class="privacy"><h3>個人情報の取り扱いへの同意</h3><p id="privacy-note">同意文は先方承認前の文面です。個人情報の取り扱いに関する詳しいご案内は準備中です。</p><label><input id="consent" type="checkbox" required aria-describedby="privacy-note consent-error"> <span id="consent-choice"></span><span class="badge required">必須</span></label><p id="consent-error" class="error"></p></div>
+<button type="submit">入力内容を確認する →</button></form></div>
+<div id="review-panel" hidden><dl id="review"></dl><p>入力内容をご確認ください。</p><div id="scenario-box" hidden><label>ローカル障害テスト<select id="scenario"><option value="success">正常</option><option value="failed">保存失敗</option><option value="unknown">結果不明</option></select></label></div><button id="finish" type="button">この内容で送信する →</button><button id="back" class="secondary" type="button">← 入力に戻る</button></div>
+<div id="complete-panel" hidden><p class="check">✓</p><p>送信いただいた内容を確認のうえ、担当者よりご連絡いたします。</p><p>なお、ご返信までにお時間をいただく場合がございますので、あらかじめご了承ください。</p><p id="receipt"></p><button id="reset" type="button">はじめから入力する</button></div>
+</div></section></main><footer>はが建築株式会社</footer>
+<script>
 
-  var html = inquiryPage_(null).getContent();
-  html = html.replace(lt + '/head' + gt, shim + '\n' + lt + '/head' + gt);
-  console.log(html);
-}
+var InquiryDomain = (function () {
+  var fields = [
+    { key: 'name', label: 'お名前', required: true, max: 80 },
+    { key: 'phone', label: '電話番号', required: true, max: 20, type: 'tel' },
+    { key: 'email', label: 'メールアドレス  ', max: 254, type: 'email' },
+    { key: 'age', label: '年齢層', type: 'radio', options: ['20代以下', '30代', '40代', '50代', '60代以上'] },
+    { key: 'land', label: '土地の有無', type: 'radio', options: ['土地を持っている', '土地を持っていない', 'まだ決まっていない'] },
+    { key: 'area', label: '建築予定エリア', options: ['倉敷市', '岡山市', 'その他', '未定'] },
+    { key: 'timing', label: '建築検討時期', type: 'radio', options: ['半年以内', '一年以内', '二年以内', '三年以内', '未定'] },
+    { key: 'message', label: '  ご相談内容  ', required: true, max: 2000, type: 'textarea' },
+    { key: 'consent', label: '個人情報の取り扱いへの同意', required: true, type: 'checkbox', choice: '個人情報の取扱いに同意します。' }
+  ];
+  function empty() { var value = {}; fields.forEach(function (f) { value[f.key] = f.type === 'checkbox' ? false : ''; }); return value; }
+  function visible() { return true; }
+  function validate(input) {
+    var errors = {}, values = empty();
+    if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(function (key) { return !fields.some(function (f) { return f.key === key; }); })) return { ok: false, errors: { form: '入力データの形式を確認してください。' } };
+    fields.forEach(function (f) {
+      var v = input[f.key];
+      if (typeof v !== (f.type === 'checkbox' ? 'boolean' : 'string')) { errors[f.key] = f.label + 'の形式を確認してください。'; return; }
+      if (typeof v === 'string') v = v.trim();
+      values[f.key] = v;
+      if (f.required && !v) errors[f.key] = f.label + 'が必要です。';
+      if (f.max && v.length > f.max) errors[f.key] = f.max + '文字以内で入力してください。';
+      if (f.options && v && f.options.indexOf(v) < 0) errors[f.key] = '選択肢から選んでください。';
+    });
+    if (typeof values.phone === 'string' && values.phone) {
+      var phone = values.phone.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); });
+      var separators = /^\d+$/.test(phone) || /^0\d{1,4}-\d{1,4}-\d{4}$/.test(phone) || /^0120-\d{3}-\d{3}$/.test(phone);
+      if (!separators || !/^(?:0(?![5789]0)[1-9]\d{8}|0(?:[5789]0\d{8}|800\d{7}))$/.test(phone.replace(/-/g, ''))) errors.phone = '国内の電話番号をハイフンあり・なしで入力してください。';
+      values.phone = phone;
+    }
+    if (values.email && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(values.email)) errors.email = 'メールアドレスの形式を確認してください。';
+    return { ok: Object.keys(errors).length === 0, errors: errors, values: values };
+  }
+  function validateRequest(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== 2 || !Object.prototype.hasOwnProperty.call(input, 'values') ||
+        !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(input.key || '')) return { ok: false, errors: { form: '送信データを確認してください。' } };
+    
+    if (JSON.stringify(input).length > 8000) return { ok: false, errors: { form: '入力データが大きすぎます。' } };
+    return validate(input.values);
+  }
+  function createMock() {
+    var ledger = new Map();
+    return function (input, outcome) {
+      var checked = validateRequest(input);
+      if (!checked.ok) return { ok: false, code: 'VALIDATION', errors: checked.errors };
+      var fingerprint = JSON.stringify(checked.values), prior = ledger.get(input.key);
+      if (prior) {
+        if (prior.fingerprint !== fingerprint) return { ok: false, code: 'KEY_CONFLICT' };
+        return prior.result;
+      }
+      if (ledger.size >= 100) return { ok: false, code: 'CAPACITY' };
+      
+      var result = outcome === 'unknown' ? { ok: false, code: 'UNKNOWN' } : outcome === 'failed' ? { ok: false, code: 'NOT_SAVED' } : { ok: true, mode: 'mock', receiptId: 'DEMO-' + (ledger.size + 1) };
+      if (outcome !== 'failed') ledger.set(input.key, { fingerprint: fingerprint, result: result });
+      return result;
+    };
+  }
+  return { fields: fields, empty: empty, visible: visible, validate: validate, validateRequest: validateRequest, createMock: createMock };
+})();
+
+</script>
+<script>
+
+var InquiryLineClient = (function () {
+  
+  
+  function returnFlags(location, outer) {
+    try {
+      var hash = location.hash, params = outer ? location.parameters || location.parameter : null, query;
+      if (typeof hash !== 'string' || hash.length > 65536) return null;
+      if (outer) { if (!params || typeof params !== 'object' || Array.isArray(params)) return null; }
+      else {
+        var search = location.search;
+        if (typeof search !== 'string' || search.length > 65536) return null;
+        query = new URLSearchParams(search);
+      }
+      var fragment = new URLSearchParams(hash.replace(/^#/, ''));
+      function has(key) { return (outer ? Object.prototype.hasOwnProperty.call(params, key) : query.has(key)) || fragment.has(key); }
+      var credentials = ['code', 'response', 'access_token', 'id_token', 'context_token', 'feature_token'].some(has);
+      var error = ['error', 'error_description', 'error_uri', 'liff.error'].some(has);
+      return { info: credentials || error || ['liff.state', 'liffClientId', 'liffRedirectUri', 'state', 'nonce'].some(has), credentials: credentials, error: error };
+    } catch (ignored) { return null; }
+  }
+  function distribution(outer, frame, field) {
+    if (!outer || !frame) return 'UNCONFIRMED';
+    return outer[field] ? frame[field] ? 'BOTH' : 'OUTER_ONLY' : frame[field] ? 'FRAME_ONLY' : 'NEITHER';
+  }
+  function create(deps) {
+    var sdk, ready = false, initialized = false, code = 'LINE_AUTH_REQUIRED';
+    function initialStatus() {
+      return { frameEndpointMatch: false, sdkLoaded: false, initialized: false, inClient: null, loggedIn: false,
+        tokenAvailable: false, phase: 'NOT_STARTED', failure: 'NONE', sdkError: 'NONE', inFrame: null, inClientBeforeInit: null,
+        outerReturnInfo: null, frameReturnInfo: null, outerCredentials: null, frameCredentials: null, outerError: null, frameError: null,
+        returnLocation: 'UNCONFIRMED', credentialLocation: 'UNCONFIRMED', errorLocation: 'UNCONFIRMED' };
+    }
+    var status = initialStatus();
+    function collectOuter() {
+      return new Promise(function (resolve) {
+        if (typeof deps.getLocation !== 'function') { resolve(null); return; }
+        var settled = false, timer = deps.setTimer(function () { finish(null); }, 3000);
+        function finish(value) { if (settled) return; settled = true; deps.clearTimer(timer); resolve(value); }
+        try { deps.getLocation(function (value) { if (!settled) finish(returnFlags(value, true)); }); }
+        catch (ignored) { finish(null); }
+      });
+    }
+    
+    function sdkCode(error) {
+      var allowed = ['400', '401', '403', '429', '500', 'INIT_FAILED', 'INVALID_ARGUMENT', 'UNAUTHORIZED', 'FORBIDDEN',
+        'INVALID_CONFIG', 'INVALID_ID_TOKEN', 'EXCEPTION_IN_SUBWINDOW', 'UNKNOWN'];
+      try { var value = error && error.code; return typeof value === 'string' && allowed.indexOf(value) >= 0 ? value : 'UNCLASSIFIED'; }
+      catch (ignored) { return 'UNCLASSIFIED'; }
+    }
+    function within(task, ms) {
+      return new Promise(function (resolve, reject) {
+        var timer = deps.setTimer(function () { reject({ failure: 'TIMEOUT', sdkCode: 'NONE' }); }, ms);
+        try {
+          Promise.resolve(task()).then(function (value) { deps.clearTimer(timer); resolve(value); }, function (error) {
+            deps.clearTimer(timer); reject({ failure: 'REJECTED', sdkCode: sdkCode(error) });
+          });
+        } catch (error) { deps.clearTimer(timer); reject({ failure: 'EXCEPTION', sdkCode: sdkCode(error) }); }
+      });
+    }
+    return {
+      initialize: async function (config) {
+        var observation;
+        try {
+          ready = false; initialized = false; code = 'LINE_AUTH_REQUIRED';
+          status = initialStatus(); status.phase = 'ENDPOINT_CHECK';
+          var report = status, frame = returnFlags(deps.location, false);
+          if (frame) { report.frameReturnInfo = frame.info; report.frameCredentials = frame.credentials; report.frameError = frame.error; }
+          try { var framed = typeof deps.inFrame === 'function' ? deps.inFrame() : null; report.inFrame = typeof framed === 'boolean' ? framed : null; } catch (ignored) {}
+          
+          observation = collectOuter().then(function (outer) {
+            if (outer) { report.outerReturnInfo = outer.info; report.outerCredentials = outer.credentials; report.outerError = outer.error; }
+            report.returnLocation = distribution(outer, frame, 'info'); report.credentialLocation = distribution(outer, frame, 'credentials');
+            report.errorLocation = distribution(outer, frame, 'error');
+          }, function () {   });
+          var endpoint = new URL(config.endpoint);
+          
+          
+          status.frameEndpointMatch = deps.location.origin === endpoint.origin && (deps.location.pathname === endpoint.pathname ||
+            deps.location.pathname.indexOf(endpoint.pathname + '/') === 0);
+          status.phase = 'SDK_LOAD';
+          sdk = await within(function () { return deps.loadSdk(); }, 15000); status.sdkLoaded = true;
+          
+          try { var recognized = typeof sdk.isInClient === 'function' ? sdk.isInClient() : null; status.inClientBeforeInit = typeof recognized === 'boolean' ? recognized : null; } catch (ignored) {}
+          status.phase = 'SDK_INIT';
+          await within(function () { return sdk.init({ liffId: config.liffId }); }, 20000);
+          initialized = true; status.initialized = true;
+          status.phase = 'LOGIN_CHECK';
+          status.inClient = sdk.isInClient() === true; status.loggedIn = sdk.isLoggedIn() === true;
+          if (!status.loggedIn) {
+            code = status.inClient ? 'LINE_OPEN_LIFF_URL' : 'LINE_LOGIN_REQUIRED';
+            return { ok: false, code: code, canLogin: code === 'LINE_LOGIN_REQUIRED' };
+          }
+          status.phase = 'SCOPE_CHECK';
+          if (!sdk.permission || typeof sdk.permission.getGrantedAll !== 'function') return { ok: false, code: 'LINE_SCOPE_REQUIRED' };
+          var scopes = await within(function () { return sdk.permission.getGrantedAll(); }, 8000);
+          if (!Array.isArray(scopes) || scopes.indexOf('openid') < 0) return { ok: false, code: 'LINE_SCOPE_REQUIRED' };
+          status.phase = 'TOKEN_READ';
+          var token = sdk.getIDToken();
+          if (typeof token !== 'string' || token.length > 8192 || !token) return { ok: false, code: 'LINE_AUTH_REQUIRED' };
+          status.tokenAvailable = true;
+          ready = true; code = 'READY'; status.phase = 'READY';
+          return { ok: true }; 
+        } catch (error) {
+          
+          if (observation) await observation;
+          status.failure = error && ['TIMEOUT', 'REJECTED', 'EXCEPTION'].indexOf(error.failure) >= 0 ? error.failure : 'EXCEPTION';
+          status.sdkError = error && error.sdkCode === 'NONE' ? 'NONE' : sdkCode(error && error.sdkCode ? { code: error.sdkCode } : error);
+          return { ok: false, code: 'LINE_INIT_UNAVAILABLE' };
+        }
+      },
+      token: function () {
+        try {
+          if (!ready || !sdk || !sdk.isLoggedIn()) return null;
+          var value = sdk.getIDToken(); return typeof value === 'string' && value && value.length <= 8192 ? value : null;
+        }
+        catch (ignored) { return null; }
+      },
+      diagnostics: function () { return Object.assign({}, status); },
+      login: function () {
+        try {
+          if (!initialized || !sdk || code !== 'LINE_LOGIN_REQUIRED' || sdk.isInClient() || sdk.isLoggedIn()) return false;
+          sdk.login(); return true;
+        } catch (ignored) { return false; }
+      }
+    };
+  }
+  return { create: create };
+})();
+</script>
+<script>
+
+var InquiryLoginBrowser = (function () {
+  var hex = /^[a-f0-9]{64}$/, prefix = 'FORM_LOGIN_BROWSER_V1_';
+  function clearProof(storage, id) { try { if (storage && hex.test(id || '')) storage.removeItem(prefix + id); } catch (ignored) {} }
+  function readProof(storage, id, now) {
+    try {
+      if (!storage || !hex.test(id || '')) return null;
+      var raw = storage.getItem(prefix + id); if (!raw || raw.length > 256) return null;
+      var value = JSON.parse(raw);
+      if (!value || Object.keys(value).sort().join(',') !== 'expiresAt,proof' || !hex.test(value.proof || '') ||
+          !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= now || value.expiresAt > now + 300000) { clearProof(storage, id); return null; }
+      return value.proof;
+    } catch (ignored) { return null; }
+  }
+  function saveProof(storage, id, proof, expiresAt, now) {
+    try {
+      if (!storage || !hex.test(id || '') || !hex.test(proof || '') || !Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + 300000) return false;
+      storage.setItem(prefix + id, JSON.stringify({ proof: proof, expiresAt: expiresAt }));
+      return readProof(storage, id, now) === proof;
+    } catch (ignored) { return false; }
+  }
+  function cleanup(storage, now) {
+    try { for (var i = storage.length - 1; i >= 0; i--) {
+      var name = storage.key(i); if (typeof name === 'string' && name.indexOf(prefix) === 0) readProof(storage, name.slice(prefix.length), now);
+    } } catch (ignored) {}
+  }
+  function authorizeUrl(value, endpoint) {
+    try {
+      var url = new URL(value), keys = ['response_type', 'client_id', 'redirect_uri', 'state', 'nonce', 'scope', 'code_challenge', 'code_challenge_method', 'response_mode'];
+      return url.origin === 'https://access.line.me' && url.pathname === '/oauth2/v2.1/authorize' && !url.username && !url.password && !url.hash &&
+        Array.from(url.searchParams.keys()).length === keys.length && keys.every(function (name) { return url.searchParams.getAll(name).length === 1; }) &&
+        url.searchParams.get('redirect_uri') === endpoint && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint || '') &&
+        url.searchParams.get('response_type') === 'code' && url.searchParams.get('response_mode') === 'form_post' && url.searchParams.get('scope') === 'openid' &&
+        /^[0-9]{5,20}$/.test(url.searchParams.get('client_id') || '') && hex.test(url.searchParams.get('state') || '') && hex.test(url.searchParams.get('nonce') || '') &&
+        url.searchParams.get('code_challenge_method') === 'S256' && /^[A-Za-z0-9_-]{43}$/.test(url.searchParams.get('code_challenge') || '');
+    } catch (ignored) { return false; }
+  }
+  function create(deps) {
+    var secret, session, report = { method: 'line_login', phase: 'NOT_STARTED', failure: 'NONE' };
+    function safeCode(code) {
+      return ['DISABLED', 'CONFIG_REQUIRED', 'LINE_CONFIG_REQUIRED', 'RATE_LIMIT', 'BUSY', 'CHECK_REQUIRED', 'REQUEST_REJECTED', 'TICKET_EXPIRED',
+        'LINE_AUTH_REQUIRED', 'LINE_AUTH_REJECTED', 'LINE_AUTH_UNAVAILABLE', 'LINE_TEST_USER_REJECTED', 'LINE_LOGIN_CANCELLED',
+        'LINE_SESSION_EXPIRED', 'LINE_BROWSER_REQUIRED', 'LINE_CALLBACK_REJECTED'].indexOf(code) >= 0 ? code : 'LINE_AUTH_UNAVAILABLE';
+    }
+    function request(method, input) {
+      return new Promise(function (resolve) {
+        var timer = deps.setTimer(function () { resolve({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' }); }, 25000);
+        try { Promise.resolve(deps.rpc(method, input)).then(function (value) { deps.clearTimer(timer); resolve(value); }, function () {
+          deps.clearTimer(timer); resolve({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' });
+        }); } catch (ignored) { deps.clearTimer(timer); resolve({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' }); }
+      });
+    }
+    function toHex(bytes) { return Array.from(bytes).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+    function fail(code) { secret = null; report.failure = 'REJECTED'; return { ok: false, code: safeCode(code) }; }
+    return {
+      initialize: async function (config, ticket, website, boot) {
+        var storage, id;
+        try {
+          storage = deps.getStorage(); cleanup(storage, deps.now());
+          
+          
+          if (boot && boot.ok === true && boot.code === 'LINE_FORM_READY') {
+            var transferred = boot.session, admission = boot.ticket, now = deps.now();
+            if (!transferred || !hex.test(transferred.id || '') || !hex.test(boot.proof || '') ||
+                !Number.isSafeInteger(transferred.expiresAt) || transferred.expiresAt <= now || transferred.expiresAt > now + 1800000 ||
+                !admission || Object.keys(admission).sort().join(',') !== 'issuedAt,nonce,signature' ||
+                !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(admission.nonce || '') || !hex.test(admission.signature || '') ||
+                !Number.isSafeInteger(admission.issuedAt) || admission.issuedAt > now || admission.issuedAt + 1800000 <= now) return fail('LINE_AUTH_REJECTED');
+            secret = boot.proof; session = { id: transferred.id, expiresAt: transferred.expiresAt }; report.phase = 'READY';
+            return { ok: true, ticket: admission };
+          }
+          if (boot) {
+            report.phase = 'BROWSER_CHECK';
+            if (boot.ok !== true || boot.code !== 'LINE_BROWSER_CHECK_REQUIRED') return fail(boot.code);
+            id = boot.attemptId;
+            if (!hex.test(id || '') || !hex.test(boot.completion || '') || !Number.isSafeInteger(boot.expiresAt) || boot.expiresAt <= deps.now()) return fail('LINE_AUTH_REJECTED');
+            secret = readProof(storage, id, deps.now());
+            if (!secret) return fail('LINE_BROWSER_REQUIRED');
+            
+            var confirmed = await request('confirm', { completion: boot.completion, proof: secret });
+            if (!confirmed || confirmed.ok !== true || confirmed.code !== 'LINE_BROWSER_CONFIRMED') return fail(confirmed && confirmed.code);
+            var result = await request('poll', { attemptId: id, proof: secret }), value = result && result.session, original = result && result.ticket;
+            if (!result || result.ok !== true || result.code !== 'LINE_VERIFIED' || !value || !hex.test(value.id || '') ||
+                !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= deps.now() || value.expiresAt > deps.now() + 1800000 ||
+                !original || Object.keys(original).sort().join(',') !== 'issuedAt,nonce,signature' ||
+                !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(original.nonce || '') || !hex.test(original.signature || '') ||
+                !Number.isSafeInteger(original.issuedAt) || original.issuedAt > deps.now() || original.issuedAt + 1800000 <= deps.now()) return fail(result && result.code);
+            session = { id: value.id, expiresAt: value.expiresAt }; report.phase = 'READY';
+            return { ok: true, ticket: original };
+          }
+          report.phase = 'LOGIN_PREPARE';
+          if (!deps.crypto || !deps.crypto.getRandomValues || !deps.crypto.subtle) return fail('LINE_BROWSER_REQUIRED');
+          var bytes = new Uint8Array(32); deps.crypto.getRandomValues(bytes); secret = toHex(bytes);
+          var digest = toHex(new Uint8Array(await deps.crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))));
+          var begin = await request('begin', { ticket: ticket, website: website === undefined ? '' : website, browserChallenge: digest });
+          if (!begin || !begin.ok) return fail(begin && begin.code);
+          id = begin.attemptId;
+          if (!hex.test(id || '') || !Number.isSafeInteger(begin.expiresInSeconds) || begin.expiresInSeconds < 1 || begin.expiresInSeconds > 300 ||
+              !authorizeUrl(begin.authorizeUrl, config.endpoint)) return fail('LINE_CONFIG_REQUIRED');
+          var expiresAt = deps.now() + begin.expiresInSeconds * 1000;
+          if (!saveProof(storage, id, secret, expiresAt, deps.now())) return fail('LINE_BROWSER_REQUIRED');
+          return await new Promise(function (resolve) {
+            var clicked = false, done = false;
+            deps.setTimer(function () {
+              done = true; clearProof(storage, id); deps.hideLink(); resolve(fail('LINE_SESSION_EXPIRED'));
+            }, begin.expiresInSeconds * 1000);
+            report.phase = 'LOGIN_LINK_READY'; deps.onStatus('LINE_LOGIN_REQUIRED');
+            deps.showLink(begin.authorizeUrl, function (event) {
+              if (done || clicked || !readProof(storage, id, deps.now())) { event.preventDefault(); return; }
+              clicked = true; report.phase = 'LOGIN_WAIT'; deps.onStatus('LINE_LOGIN_PENDING');
+              
+            });
+            
+            
+            if (typeof deps.navigateTop === 'function') {
+              try {
+                report.phase = 'LOGIN_AUTO_ATTEMPT';
+                deps.onStatus('LINE_LOGIN_AUTO_PENDING');
+                deps.navigateTop(begin.authorizeUrl);
+              } catch (ignored) {
+                report.phase = 'LOGIN_LINK_READY';
+                deps.onStatus('LINE_LOGIN_REQUIRED');
+              }
+            }
+          });
+        } catch (ignored) { report.failure = 'EXCEPTION'; return fail('LINE_AUTH_UNAVAILABLE'); }
+        finally { if (boot && id) clearProof(storage, id); }
+      },
+      credentials: function () { return session && session.expiresAt > deps.now() && hex.test(secret || '') ? { id: session.id, proof: secret } : null; },
+      diagnostics: function () { return Object.assign({}, report); }
+    };
+  }
+  return { create: create, authorizeUrl: authorizeUrl, readProof: readProof, clearProof: clearProof, saveProof: saveProof };
+})();
+
+
+(function () {
+  'use strict';
+  if (typeof document === 'undefined' || !document.getElementById('login-status')) return;
+  var $ = function (id) { return document.getElementById(id); }, flow;
+  function status(code) {
+    var messages = {
+      LINE_LOGIN_AUTO_PENDING: 'LINEログイン画面へ移動しています。移動しない場合は下のリンクを押してください。',
+      LINE_LOGIN_REQUIRED: '下のリンクからLINE本人確認へ進んでください。',
+      LINE_LOGIN_PENDING: 'LINEで本人確認を行っています。'
+    };
+    $('login-status').textContent = messages[code] || '本人確認を完了できませんでした。フォームは表示していません。';
+    var allowed = ['DISABLED', 'CONFIG_REQUIRED', 'LINE_CONFIG_REQUIRED', 'LINE_LOGIN_AUTO_PENDING', 'LINE_LOGIN_REQUIRED', 'LINE_LOGIN_PENDING',
+      'LINE_AUTH_REJECTED', 'LINE_AUTH_UNAVAILABLE', 'LINE_BROWSER_REQUIRED', 'LINE_SESSION_EXPIRED', 'LINE_LOGIN_CANCELLED',
+      'LINE_TEST_USER_REJECTED', 'LINE_CALLBACK_REJECTED', 'RATE_LIMIT', 'BUSY', 'CHECK_REQUIRED', 'FORM_LOADING', 'LINE_VERIFIED'];
+    window.GAS_LINE_AUTH_STATUS = Object.freeze({ code: allowed.indexOf(code) >= 0 ? code : 'CHECK_REQUIRED', serverVerified: false });
+  }
+  function rpc(name, input) {
+    return new Promise(function (resolve) {
+      var finished = false;
+      var timer = window.setTimeout(function () { done({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' }); }, 25000);
+      function done(value) { if (finished) return; finished = true; window.clearTimeout(timer); resolve(value); }
+      try {
+        var run = google.script.run.withSuccessHandler(done).withFailureHandler(function () { done({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' }); });
+        if (name === 'prepare') run.prepareInquiry();
+        else if (name === 'begin') run.beginInquiryLineLogin(input);
+        else if (name === 'confirm') run.confirmInquiryLineLogin(input);
+        else if (name === 'poll') run.pollInquiryLineLogin(input);
+        else if (name === 'form') run.openInquiryForm(input);
+        else done({ ok: false, code: 'CHECK_REQUIRED' });
+      } catch (ignored) { done({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' }); }
+    });
+  }
+  function showForm(html) {
+    var parsed = new DOMParser().parseFromString(html, 'text/html');
+    if (!parsed.getElementById('inquiry-form') || parsed.querySelector('script[src]')) throw new Error('INVALID_FORM');
+    
+    
+    parsed.head.querySelectorAll('style').forEach(function (style) { document.head.appendChild(document.importNode(style, true)); });
+    document.title = parsed.title;
+    document.body.replaceChildren.apply(document.body, Array.from(parsed.body.childNodes).map(function (node) { return document.importNode(node, true); }));
+    document.body.querySelectorAll('script').forEach(function (old) {
+      if (old.type && old.type !== 'text/javascript') return;
+      var script = document.createElement('script'); script.textContent = old.textContent; old.replaceWith(script);
+    });
+  }
+  async function main() {
+    var boot = JSON.parse($('form-login-boot').textContent || 'null');
+    
+    if (boot && (boot.ok !== true || boot.code !== 'LINE_BROWSER_CHECK_REQUIRED')) { status(boot.code); return; }
+    var prepared = await rpc('prepare');
+    if (!prepared || !prepared.ok || !prepared.line || prepared.line.enabled !== true || prepared.line.method !== 'line_login') {
+      status(prepared && !prepared.ok ? prepared.code : 'LINE_CONFIG_REQUIRED'); return;
+    }
+    flow = InquiryLoginBrowser.create({ crypto: window.crypto, now: Date.now, getStorage: function () { return window.sessionStorage; },
+      setTimer: function (handler, ms) { return window.setTimeout(handler, ms); }, clearTimer: function (id) { window.clearTimeout(id); }, rpc: rpc,
+      showLink: function (url, handler) { $('login-link').href = url; $('login-link').addEventListener('click', handler); $('login-fallback').hidden = false; },
+      hideLink: function () { $('login-fallback').hidden = true; $('login-link').removeAttribute('href'); },
+      navigateTop: function (url) { window.top.location.href = url; }, onStatus: status });
+    var authenticated = await flow.initialize(prepared.line, prepared.ticket, '', boot), credentials = flow.credentials();
+    if (!authenticated || !authenticated.ok || !credentials) { status(authenticated && authenticated.code || 'LINE_AUTH_REJECTED'); return; }
+    status('FORM_LOADING'); $('login-status').textContent = '本人確認が完了しました。フォームを開いています。';
+    var form = await rpc('form', { lineSession: credentials, ticket: authenticated.ticket });
+    if (!form || !form.ok || typeof form.html !== 'string' || !form.html) { status(form && form.code || 'CHECK_REQUIRED'); return; }
+    
+    showForm(form.html);
+  }
+  main().catch(function () { status('CHECK_REQUIRED'); });
+})();
+
+</script>
+<script type="application/json" id="form-login-boot">null</script>
+<script>
+(function () {
+  'use strict';
+  var D = InquiryDomain, $ = function (id) { return document.getElementById(id); };
+  var key, snapshot, sending = false, uncertain = false, lineEnabled = false, lineFlow, lineReady;
+  
+  var localMock = window.GAS_LOCAL_PREVIEW === true;
+  var mock = localMock ? D.createMock() : null;
+  var gatePending = !localMock, lineVerified = false, currentStep = 0;
+  var loginBoot = null, bootNode = $('form-login-boot');
+  try { if (bootNode) loginBoot = JSON.parse(bootNode.textContent); }
+  catch (ignored) { loginBoot = { ok: false, code: 'LINE_CALLBACK_REJECTED' }; }
+  $('input-panel').hidden = gatePending;
+  function authDiagnostic(code) {
+    var allowed = ['LINE_INIT_PENDING', 'LINE_VERIFY_PENDING', 'LINE_VERIFIED', 'LINE_LOGIN_REQUIRED', 'LINE_OPEN_LIFF_URL', 'LINE_SCOPE_REQUIRED', 'LINE_AUTH_REQUIRED',
+      'LINE_INIT_UNAVAILABLE', 'LINE_AUTH_UNAVAILABLE', 'LINE_AUTH_REJECTED', 'LINE_TEST_USER_REJECTED', 'LINE_CONFIG_REQUIRED',
+      'LINE_AUTH_DISABLED', 'LINE_LOGIN_PENDING', 'LINE_LOGIN_CANCELLED', 'LINE_BROWSER_REQUIRED', 'LINE_SESSION_EXPIRED', 'LINE_CALLBACK_REJECTED',
+      'DISABLED', 'CONFIG_REQUIRED', 'CHECK_REQUIRED', 'RATE_LIMIT', 'REQUEST_REJECTED', 'TICKET_EXPIRED'];
+    window.GAS_LINE_AUTH_STATUS = Object.freeze(Object.assign({ code: allowed.indexOf(code) >= 0 ? code : 'CHECK_REQUIRED',
+      serverVerified: lineVerified }, lineFlow ? lineFlow.diagnostics() : {}));
+  }
+  function prepare() {
+    if (localMock) return Promise.resolve({ ok: true });
+    if (!window.google || !google.script || !google.script.run) return Promise.resolve({ ok: false, code: 'CHECK_REQUIRED' });
+    return new Promise(function (resolve) {
+      try { google.script.run.withSuccessHandler(resolve).withFailureHandler(function () { resolve({ ok: false, code: 'CHECK_REQUIRED' }); }).prepareInquiry(); }
+      catch (ignored) { resolve({ ok: false, code: 'CHECK_REQUIRED' }); }
+    });
+  }
+  function lineNotice(message, canLogin) {
+    var notice = $('line-auth-notice'), login = $('line-login');
+    if (notice) { notice.hidden = !message; notice.textContent = message; }
+    if (login) login.hidden = !canLogin;
+  }
+  function lineFailureNotice(message, canLogin, code) {
+    authDiagnostic(code);
+    
+    var info = window.GAS_LINE_AUTH_STATUS;
+    var phase = ['ENDPOINT_CHECK', 'SDK_LOAD', 'SDK_INIT', 'LOGIN_CHECK', 'SCOPE_CHECK', 'TOKEN_READ', 'READY'].indexOf(info.phase) >= 0 ? info.phase : 'UNCONFIRMED';
+    var failure = ['NONE', 'TIMEOUT', 'REJECTED', 'EXCEPTION'].indexOf(info.failure) >= 0 ? info.failure : 'UNCONFIRMED';
+    var known = ['NONE', 'UNCLASSIFIED', '400', '401', '403', '429', '500', 'INIT_FAILED', 'INVALID_ARGUMENT', 'UNAUTHORIZED',
+      'FORBIDDEN', 'INVALID_CONFIG', 'INVALID_ID_TOKEN', 'EXCEPTION_IN_SUBWINDOW', 'UNKNOWN'];
+    var sdkError = known.indexOf(info.sdkError) >= 0 ? info.sdkError : 'UNCONFIRMED';
+    var kinds = ['OUTER_ONLY', 'FRAME_ONLY', 'BOTH', 'NEITHER', 'UNCONFIRMED'];
+    function where(value) { return kinds.indexOf(value) >= 0 ? value : 'UNCONFIRMED'; }
+    var client = info.inClientBeforeInit === true ? 'YES' : info.inClientBeforeInit === false ? 'NO' : 'UNCONFIRMED';
+    lineNotice(message + ' 確認コード：' + info.code + ' / ' + phase + ' / ' + failure + ' / ' + sdkError +
+      '。追加診断：LIFF=' + client + '、起動項目=' + where(info.returnLocation) + '、認証項目=' + where(info.credentialLocation) +
+      '、エラー項目=' + where(info.errorLocation), canLogin);
+  }
+  function loadLineSdk() {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'https://static.line-scdn.net/liff/edge/versions/2.31.1/sdk.js'; script.charset = 'utf-8';
+      script.onload = function () { if (window.liff && typeof window.liff.init === 'function') resolve(window.liff); else reject(new Error()); };
+      script.onerror = function () { reject(new Error()); };
+      document.head.appendChild(script);
+    });
+  }
+  function prepareWithLine() {
+    gatePending = !localMock; lineVerified = false;
+    return prepare().then(async function (result) {
+      if (loginBoot && (!result || !result.ok || !result.line || !result.line.enabled || result.line.method !== 'line_login')) {
+        lineEnabled = true; gatePending = false;
+        lineNotice('LINE本人確認を完了できません。入力・送信は開始していません。担当者へお知らせください。', false);
+        authDiagnostic(result && result.code || 'LINE_CONFIG_REQUIRED'); show(currentStep);
+        return { ok: false, code: 'LINE_CONFIG_REQUIRED' };
+      }
+      if (!result || !result.ok || !result.line || !result.line.enabled) {
+        if (result && (/^LINE_/.test(result.code || '') || result.line && result.line.enabled === true)) {
+          lineEnabled = true;
+          lineNotice(result.code === 'DISABLED' ? '現在、受付を停止しています。お問い合わせは送信されません。' : 'LINE連携の設定を確認できません。担当者へお知らせください。', false);
+          authDiagnostic(result.code);
+        }
+        gatePending = false; show(currentStep);
+        return result;
+      }
+      lineEnabled = true;
+      if (result.line.method === 'line_login') {
+        if (!lineReady) {
+          if (typeof InquiryLoginBrowser === 'undefined') throw new Error();
+          lineFlow = InquiryLoginBrowser.create({ crypto: window.crypto, now: Date.now,
+            getStorage: function () { return window.sessionStorage; },
+            setTimer: function (handler, ms) { return window.setTimeout(handler, ms); },
+            clearTimer: function (id) { window.clearTimeout(id); },
+            rpc: function (method, input) {
+              return new Promise(function (resolve, reject) {
+                var run = google.script.run.withSuccessHandler(resolve).withFailureHandler(function () { reject(new Error()); });
+                if (method === 'begin') run.beginInquiryLineLogin(input);
+                else if (method === 'confirm') run.confirmInquiryLineLogin(input);
+                else run.pollInquiryLineLogin(input);
+              });
+            },
+            showLink: function (url, handler) { $('line-login-link').href = url; $('line-login-link-box').hidden = false; $('line-login-link').addEventListener('click', handler); },
+            hideLink: function () { $('line-login-link-box').hidden = true; $('line-login-link').removeAttribute('href'); },
+            onStatus: function (code) { lineNotice(code === 'LINE_LOGIN_REQUIRED' ? 'お問い合わせ前に「LINEで本人確認する」を押してください。' : 'LINEで本人確認を行っています。', false); authDiagnostic(code); }
+          });
+          lineReady = lineFlow.initialize(result.line, result.ticket, $('website').value, loginBoot);
+        }
+        var logged = await lineReady;
+        if (!logged || !logged.ok || !lineFlow.credentials()) {
+          gatePending = false;
+          var reason = logged && !logged.ok ? logged.code : 'LINE_SESSION_EXPIRED';
+          lineNotice('LINE本人確認を完了できません。入力・送信は開始していません。確認コード：' +
+            (['LINE_BROWSER_REQUIRED', 'LINE_AUTH_REJECTED', 'LINE_AUTH_UNAVAILABLE', 'LINE_TEST_USER_REJECTED', 'LINE_SESSION_EXPIRED', 'LINE_LOGIN_CANCELLED', 'LINE_CONFIG_REQUIRED', 'LINE_CALLBACK_REJECTED', 'DISABLED', 'CONFIG_REQUIRED', 'RATE_LIMIT', 'BUSY'].indexOf(reason) >= 0 ? reason : 'CHECK_REQUIRED'), false);
+          authDiagnostic(reason); show(currentStep); return { ok: false, code: reason };
+        }
+        
+        result.ticket = logged.ticket; lineVerified = true; gatePending = false;
+        authDiagnostic('LINE_VERIFIED');
+        lineNotice(result.authPreview ? '本人確認に成功しました。現在は画面確認専用です。入力・確認はできますが、お問い合わせは送信されません。' : '', false);
+        show(currentStep); return result;
+      }
+      if (!lineReady) {
+        if (typeof InquiryLineClient === 'undefined') throw new Error();
+        lineNotice('LINEとの接続を確認しています。', false);
+        
+        lineFlow = InquiryLineClient.create({ location: location, loadSdk: loadLineSdk,
+          inFrame: function () { return window.self !== window.top; },
+          getLocation: function (callback) {
+            if (!google.script.url || typeof google.script.url.getLocation !== 'function') throw new Error('UNAVAILABLE');
+            google.script.url.getLocation(callback);
+          },
+          setTimer: function (handler, ms) { return window.setTimeout(handler, ms); },
+          clearTimer: function (id) { window.clearTimeout(id); } });
+        authDiagnostic('LINE_INIT_PENDING');
+        lineReady = lineFlow.initialize(result.line);
+      }
+      var auth = await lineReady;
+      if (!auth.ok) {
+        var messages = { LINE_LOGIN_REQUIRED: 'お問い合わせ前にLINEへログインしてください。', LINE_OPEN_LIFF_URL: 'LINEの正式なLIFF URLから開き直してください。',
+          LINE_SCOPE_REQUIRED: 'LINEのopenid権限・同意設定を確認してください。' };
+        lineFailureNotice(messages[auth.code] || 'LINE本人確認を開始できません。担当者へお知らせください。', auth.canLogin === true, auth.code);
+        gatePending = false; show(currentStep);
+        return { ok: false, code: auth.code };
+      }
+      lineNotice('サーバーでLINE本人確認を行っています。', false);
+      authDiagnostic('LINE_VERIFY_PENDING');
+      var token = lineFlow.token();
+      var verified = token ? await new Promise(function (resolve) {
+        var timer = setTimeout(function () { resolve({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' }); }, 20000);
+        function finish(value) { clearTimeout(timer); resolve(value); }
+        try { google.script.run.withSuccessHandler(finish).withFailureHandler(function () { finish({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' }); })
+          .verifyInquiryLine({ ticket: result.ticket, website: $('website').value, idToken: token }); }
+        catch (ignored) { finish({ ok: false, code: 'LINE_AUTH_UNAVAILABLE' }); }
+      }) : { ok: false, code: 'LINE_AUTH_REQUIRED' };
+      var proof = verified && verified.authProof;
+      if (!verified || verified.ok !== true || verified.code !== 'LINE_VERIFIED' || !proof ||
+          !Number.isSafeInteger(proof.expiresAt) || !/^[a-f0-9]{64}$/.test(proof.signature || '')) {
+        gatePending = false;
+        lineFailureNotice('サーバーでLINE本人確認できませんでした。入力・送信は開始していません。担当者へお知らせください。', false, verified && verified.code);
+        show(currentStep);
+        return { ok: false, code: verified && verified.ok === false ? verified.code : 'LINE_AUTH_UNAVAILABLE' };
+      }
+      result.authProof = proof; lineVerified = true; gatePending = false;
+      authDiagnostic('LINE_VERIFIED'); show(currentStep);
+      lineNotice('', false);
+      return result;
+    }).catch(function () {
+      lineEnabled = true; lineVerified = false; gatePending = false;
+      lineFailureNotice('LINE本人確認を完了できません。担当者へお知らせください。', false, 'LINE_INIT_UNAVAILABLE'); show(currentStep);
+      return { ok: false, code: 'LINE_INIT_UNAVAILABLE' };
+    });
+  }
+  var preparation = prepareWithLine();
+  if ($('line-login')) $('line-login').addEventListener('click', function () {
+    if (lineFlow) { $('line-login').disabled = true; if (!lineFlow.login()) lineNotice('LINEログインへ移動できません。担当者へお知らせください。', false); }
+  });
+  function captureTiming(result, clientStarted, confirmed) {
+    var info = { clientMs: Math.max(0, Date.now() - clientStarted), mode: localMock ? 'local-mock' : 'form', confirmed: confirmed === true };
+    var names = ['serverMs', 'setupMs', 'schemaMs', 'buildMs', 'submitMs', 'verifyMs', 'stateMs'];
+    if (result && result.timing) names.forEach(function (name) {
+      var value = result.timing[name];
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0) info[name] = value;
+    });
+    
+    window.GAS_FORM_TIMING = info;
+  }
+  function text(tag, value) { var el = document.createElement(tag); el.textContent = value; return el; }
+  function values() { var data = {}; D.fields.forEach(function (f) { data[f.key] = f.type === 'checkbox' ? $(f.key).checked : $(f.key).value; }); return data; }
+  D.fields.filter(function (f) { return f.type !== 'checkbox'; }).forEach(function (f) {
+    var box = document.createElement('div'); box.id = f.key + '-field'; if (f.type === 'textarea') box.className = 'wide';
+    var label = text('label', f.label); label.htmlFor = f.key; label.id = f.key + '-label';
+    var badge = text('span', f.required ? '必須' : '任意'); badge.className = 'badge' + (f.required ? ' required' : ''); label.appendChild(badge);
+    
+    var input = document.createElement(f.options ? 'select' : f.type === 'textarea' ? 'textarea' : 'input');
+    input.id = f.key; input.required = !!f.required; input.setAttribute('aria-describedby', f.key + '-error');
+    if (f.options) { var blank = text('option', '選択してください'); blank.value = ''; input.appendChild(blank); f.options.forEach(function (o) { var option = text('option', o); option.value = o; input.appendChild(option); }); }
+    else { if (f.type !== 'textarea') input.type = f.type || 'text'; if (f.max) input.maxLength = f.max; if (f.type === 'textarea') input.rows = 5; }
+    var error = text('p', ''); error.id = f.key + '-error'; error.className = 'error'; box.append(label, input, error); $('fields').appendChild(box);
+  });
+  var consentField = D.fields.find(function (f) { return f.key === 'consent'; });
+  $('consent-choice').textContent = consentField.choice;
+  $('consent').required = !!consentField.required;
+  $('scenario-box').hidden = !(localMock && window.GAS_SHOW_TEST_CONTROLS === true);
+  function show(step) {
+    currentStep = step;
+    ['input', 'review', 'complete'].forEach(function (name, i) { $(name + '-panel').hidden = gatePending || (lineEnabled && !lineVerified) || step !== i; });
+    document.querySelectorAll('.steps li').forEach(function (el, i) { if (i === step) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current'); });
+    $('step-title').textContent = ['家づくり相談フォーム', '入力内容のご確認', 'お問い合わせありがとうございます。'][step];
+    $('step-title').focus();
+  }
+  function feedback(message) { $('feedback').textContent = message; if (message) $('feedback').focus(); }
+  function renderErrors(errors) {
+    D.fields.forEach(function (f) { $(f.key + '-error').textContent = errors[f.key] || ''; $(f.key).setAttribute('aria-invalid', errors[f.key] ? 'true' : 'false'); });
+    var first = D.fields.find(function (f) { return errors[f.key]; }); if (first) $(first.key).focus();
+  }
+  $('inquiry-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (gatePending || (lineEnabled && !lineVerified)) { feedback('LINE本人確認が完了するまで入力・送信できません。'); return; }
+    feedback(uncertain ? '前回の処理結果は不明です。入力は確認できますが、再送はできません。担当者に確認してください。' : '');
+    var checked = D.validate(values()); renderErrors(checked.errors);
+    if (!checked.ok) return;
+    $('review').replaceChildren(); D.fields.filter(function (f) { return D.visible(f, checked.values); }).forEach(function (f) {
+      var row = document.createElement('div'); row.append(text('dt', f.label), text('dd', f.type === 'checkbox' ? f.choice : checked.values[f.key] || '未入力')); $('review').appendChild(row);
+    }); show(1);
+  });
+  $('back').addEventListener('click', function () { if (!sending) show(0); });
+  async function callServer(payload, attempt) {
+    if (localMock) return Promise.resolve().then(function () { return mock(payload, $('scenario').value); });
+    if (!window.google || !google.script || !google.script.run) return Promise.reject(new Error());
+    var prepared = await preparation;
+    
+    if (attempt.cancelled) throw new Error();
+    if (!prepared || !prepared.ok) { preparation = prepareWithLine(); return prepared || { ok: false, code: 'CHECK_REQUIRED' }; }
+    var context = { ticket: prepared.ticket, website: $('website').value };
+    if (prepared.line && prepared.line.enabled) {
+      if (prepared.line.method === 'line_login') {
+        var session = lineFlow && lineFlow.credentials();
+        if (!session) return { ok: false, code: 'LINE_SESSION_EXPIRED' };
+        context.lineSession = session;
+      } else {
+        var token = lineFlow && lineFlow.token();
+        if (!token) return { ok: false, code: 'LINE_AUTH_REQUIRED' };
+        context.idToken = token; context.authProof = prepared.authProof;
+      }
+    }
+    return new Promise(function (resolve, reject) { google.script.run.withSuccessHandler(resolve).withFailureHandler(function () { reject(new Error()); }).submitInquiry(payload, context); });
+  }
+  $('finish').addEventListener('click', async function () {
+    if (sending || uncertain) return;
+    if (gatePending || (lineEnabled && !lineVerified)) { feedback('LINE本人確認が完了するまで送信できません。'); return; }
+    var clientStarted = Date.now();
+    window.GAS_FORM_TIMING = null;
+    var checked = D.validate(values()); if (!checked.ok) { show(0); renderErrors(checked.errors); return; }
+    var current = JSON.stringify(checked.values);
+    if (snapshot && snapshot !== current) { feedback('送信試行後に内容が変わっています。再送せず状態を確認してください。'); return; }
+    if (!key) {
+      if (!window.crypto || !crypto.randomUUID) { feedback('このブラウザでは送信キーを作成できません。'); return; }
+      key = crypto.randomUUID(); snapshot = current;
+    }
+    sending = true; $('finish').disabled = true; $('back').disabled = true; $('finish').setAttribute('aria-busy', 'true'); feedback('確認中です。');
+    var timer, attempt = { cancelled: false };
+    try {
+      var result = await Promise.race([callServer({ key: key, values: checked.values }, attempt), new Promise(function (_, reject) { timer = setTimeout(function () { attempt.cancelled = true; reject(new Error()); }, lineEnabled ? 60000 : 15000); })]);
+      var success = result && result.ok === true && (localMock ? result.mode === 'mock' && /^DEMO-[1-9]\d*$/.test(result.receiptId || '') : result.mode === 'form' && result.saved === true && /^INQ-[a-f0-9-]{36}$/i.test(result.receiptId || ''));
+      captureTiming(result, clientStarted, success);
+      if (!success) {
+        if (result && result.code === 'VALIDATION') { show(0); renderErrors(result.errors || {}); feedback('入力内容を確認してください。'); }
+        else if (result && result.code === 'DISABLED') feedback('現在、受付を停止しています。お問い合わせは送信されていません。');
+        else if (result && result.code === 'TOO_FAST') feedback('入力内容をご確認のうえ、少し待ってから送信してください。');
+        else if (result && result.code === 'RATE_LIMIT') feedback('短時間の送信が多いため受け付けられません。時間をおいてから、同じ内容でお試しください。');
+        else if (result && result.code === 'TICKET_EXPIRED') { preparation = prepareWithLine(); feedback('送信準備の有効期限が切れました。入力内容は保持しています。少し待ってから、もう一度送信してください。'); }
+        else if (result && (/^LINE_/.test(result.code || '') || result.code === 'LIFF_FRAME_UNSUPPORTED')) {
+          var authCodes = ['LINE_SESSION_EXPIRED', 'LINE_AUTH_REQUIRED', 'LINE_AUTH_REJECTED', 'LINE_AUTH_UNAVAILABLE', 'LINE_CONFIG_REQUIRED',
+            'LINE_TEST_USER_REJECTED', 'LINE_AUTH_DISABLED', 'LINE_CALLBACK_REJECTED', 'LIFF_FRAME_UNSUPPORTED'];
+          var authCode = authCodes.indexOf(result.code) >= 0 ? result.code : 'LINE_UNCONFIRMED';
+          feedback('LINE本人確認または連携設定を確認できないため送信していません。入力内容を保持しています。担当者へご確認ください。確認コード：' + authCode);
+        }
+        else if (result && result.code === 'CAPACITY') feedback('現在、受付を停止しています。お手数ですが、担当者へお問い合わせください。');
+        else if (result && result.code === 'REQUEST_REJECTED') { uncertain = true; feedback('送信を受け付けられませんでした。再送せず、担当者へご確認ください。'); }
+        else if (result && result.code === 'NOT_SAVED') feedback('処理を完了できませんでした。入力内容を保持しています。同じ内容で再試行できます。');
+        else { uncertain = true; feedback('処理結果を確認できません。再送・画面更新をせず、担当者に確認してください。'); }
+        return;
+      }
+      $('receipt').textContent = '';
+      if (result.lineNotification) {
+        var lineMessages = { accepted: 'LINEへの送信は受け付けられました。実際の到達は未確認です。',
+          failed: 'LINE通知は送信できませんでした。お問い合わせは保存済みです。再送信は不要です。',
+          unknown: 'LINE通知の結果は確認が必要です。お問い合わせは保存済みです。再送信は不要です。' };
+        $('receipt').textContent = lineMessages[result.lineNotification] || '';
+      }
+      $('inquiry-form').reset(); D.fields.filter(function (f) { return f.type === 'radio'; }).forEach(function (f) { $(f.key).value = ''; }); $('review').replaceChildren(); key = null; snapshot = null; renderErrors({}); feedback(''); show(2);
+    } catch (ignored) { attempt.cancelled = true; captureTiming(null, clientStarted, false); uncertain = true; feedback('通信失敗または結果不明です。再送・画面更新をせず、担当者に確認してください。'); }
+    finally { clearTimeout(timer); sending = false; $('finish').disabled = uncertain; $('back').disabled = false; $('finish').setAttribute('aria-busy', 'false'); }
+  });
+  $('reset').addEventListener('click', function () { feedback(''); $('receipt').textContent = ''; show(0); });
+})();
+</script>
+</body></html>
